@@ -1,35 +1,23 @@
-name: Build unsigned iOS IPA
-
-on:
-  workflow_dispatch:
-
+name: Build IPA
+on: workflow_dispatch
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Add iOS platform
-        run: |
+      - run: npm install
+      - run: |
           if [ ! -d ios ]; then npx cap add ios; fi
           npx cap sync ios
-
-      - name: CocoaPods install
-        run: |
+      - run: |
           if [ -f ios/App/Podfile ]; then
             cd ios/App
             pod install
           fi
-
-      - name: Build unsigned archive
-        run: |
+      - run: |
           cd ios/App
           xcodebuild \
             -workspace App.xcworkspace \
@@ -42,14 +30,11 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM=""
-
-      - name: Package unsigned IPA
-        run: |
+      - run: |
           mkdir -p "$GITHUB_WORKSPACE/build/Payload"
           cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" "$GITHUB_WORKSPACE/build/Payload/"
           cd "$GITHUB_WORKSPACE/build"
           zip -r App-unsigned.ipa Payload
-
       - uses: actions/upload-artifact@v4
         with:
           name: App-unsigned-ipa
