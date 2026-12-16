@@ -1,0 +1,10 @@
+{
+  "appId": "com.example.dailiantong",
+  "appName": "代连通",
+  "webDir": "www",
+  "server": {
+    "url": "https://m.dailiantong.com",
+    "cleartext": false,
+    "allowNavigation": ["m.dailiantong.com", "dailiantong.com"]
+  }
+}
